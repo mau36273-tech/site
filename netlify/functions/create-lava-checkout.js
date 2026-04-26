@@ -1,7 +1,3 @@
-// Netlify Function: creates a Lava.top checkout/invoice without exposing your API key in index.html.
-// Required Netlify Environment Variables:
-// LAVA_API_KEY, LAVA_PRODUCT_ID, SITE_URL
-
 exports.handler = async function (event) {
   if (event.httpMethod !== "POST") {
     return {
@@ -20,12 +16,16 @@ exports.handler = async function (event) {
       return {
         statusCode: 500,
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ error: "Missing LAVA_API_KEY or LAVA_PRODUCT_ID in Netlify Environment Variables" }),
+        body: JSON.stringify({
+          error: "Missing Lava API settings",
+          hasApiKey: Boolean(LAVA_API_KEY),
+          hasProductId: Boolean(LAVA_PRODUCT_ID),
+        }),
       };
     }
 
-    const body = JSON.parse(event.body || "{}");
-    const email = String(body.email || "").trim();
+    const requestBody = JSON.parse(event.body || "{}");
+    const email = String(requestBody.email || "").trim();
 
     if (!email || !email.includes("@")) {
       return {
@@ -36,63 +36,98 @@ exports.handler = async function (event) {
     }
 
     const payload = {
-      product_id: LAVA_PRODUCT_ID,
       productId: LAVA_PRODUCT_ID,
-      email,
+      buyer: {
+        email: email,
+      },
+      contractType: "INVOICE",
       currency: "USD",
-      success_url: `${SITE_URL}/success.html`,
       successUrl: `${SITE_URL}/success.html`,
-      fail_url: `${SITE_URL}/#buy`,
-      failUrl: `${SITE_URL}/#buy`,
+      failUrl: `${SITE_URL}/`,
     };
 
-    const lavaResponse = await fetch("https://gate.lava.top/api/v2/invoice", {
+    const lavaResponse = await fetch("https://gate.lava.top/api/v2/invoices", {
       method: "POST",
       headers: {
         "Content-Type": "application/json",
-        "Authorization": `Bearer ${LAVA_API_KEY}`,
+        "Accept": "application/json",
+        "X-Api-Key": LAVA_API_KEY,
       },
       body: JSON.stringify(payload),
     });
 
-    const dataText = await lavaResponse.text();
+    const responseText = await lavaResponse.text();
+
     let data;
     try {
-      data = JSON.parse(dataText);
+      data = JSON.parse(responseText);
     } catch {
-      data = { raw: dataText };
+      data = { raw: responseText };
     }
 
     if (!lavaResponse.ok) {
+      console.error("Lava API error:", {
+        status: lavaResponse.status,
+        payload,
+        response: data,
+      });
+
       return {
-        statusCode: lavaResponse.status,
+        statusCode: 500,
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({
           error: "Lava checkout creation failed",
+          status: lavaResponse.status,
           details: data,
         }),
       };
     }
 
     const checkoutUrl =
-      data.checkoutUrl ||
-      data.checkout_url ||
       data.paymentUrl ||
       data.payment_url ||
+      data.checkoutUrl ||
+      data.checkout_url ||
       data.url ||
-      data.invoice_url ||
+      data.link ||
       data.invoiceUrl ||
-      (data.data && (data.data.checkoutUrl || data.data.checkout_url || data.data.paymentUrl || data.data.payment_url || data.data.url || data.data.invoice_url || data.data.invoiceUrl));
+      data.invoice_url ||
+      data.contractUrl ||
+      data.contract_url ||
+      data?.data?.paymentUrl ||
+      data?.data?.payment_url ||
+      data?.data?.checkoutUrl ||
+      data?.data?.checkout_url ||
+      data?.data?.url ||
+      data?.data?.link ||
+      data?.data?.invoiceUrl ||
+      data?.data?.invoice_url ||
+      data?.data?.contractUrl ||
+      data?.data?.contract_url;
+
+    if (!checkoutUrl) {
+      console.error("Lava API returned no checkout URL:", data);
+
+      return {
+        statusCode: 500,
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          error: "No checkout URL returned by Lava",
+          details: data,
+        }),
+      };
+    }
 
     return {
       statusCode: 200,
       headers: { "Content-Type": "application/json" },
       body: JSON.stringify({
         checkoutUrl,
-        raw: data,
       }),
     };
   } catch (error) {
+    console.error("Function error:", error);
+
     return {
       statusCode: 500,
       headers: { "Content-Type": "application/json" },

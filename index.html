@@ -78,7 +78,7 @@
         "name": "How will payment work?",
         "acceptedAnswer": {
           "@type": "Answer",
-          "text": "Payment is processed in USD through a secure third-party checkout provider. This website does not store your card details. After purchase, you’ll receive digital access to the PDF workbook."
+          "text": "Payment is processed in USD through a secure checkout. This website does not store your card details. After purchase, you receive digital access to the PDF workbook."
         }
       }
     ]
@@ -843,7 +843,7 @@
               <i data-lucide="lock" class="w-3.5 h-3.5 text-[#b49f7a]"></i> Secure Checkout
             </div>
             <div class="flex items-center gap-2">
-              <i data-lucide="credit-card" class="w-3.5 h-3.5 text-[#b49f7a]"></i> PayPal / Card Available
+              <i data-lucide="credit-card" class="w-3.5 h-3.5 text-[#b49f7a]"></i> PayPal Available
             </div>
             <div class="flex items-center gap-2">
               <i data-lucide="check-circle" class="w-3.5 h-3.5 text-[#b49f7a]"></i> One-Time Payment
@@ -1292,21 +1292,26 @@
           </div>
           
           <form id="checkoutForm" class="mt-12 max-w-xl mx-auto">
-            <label for="buyerEmail" class="block text-[10px] font-semibold uppercase tracking-[0.25em] text-[#b49f7a] mb-3 text-center">Enter your email to continue</label>
+            <label for="buyerEmail" class="block mb-3 text-[10px] font-semibold uppercase tracking-[0.3em] text-[#b49f7a]">Enter your email to continue</label>
             <input
               id="buyerEmail"
               name="email"
               type="email"
+              inputmode="email"
               autocomplete="email"
-              required
               placeholder="you@example.com"
-              class="w-full rounded-xl border border-[#d8c8a8] bg-white px-5 py-4 text-center text-[#122218] outline-none focus:border-[#1f3828] focus:ring-2 focus:ring-[#1f3828]/10"
+              required
+              class="w-full rounded-xl border border-[#d9e4da] bg-white px-5 py-4 text-center text-[#122218] outline-none transition focus:border-[#b49f7a] focus:ring-4 focus:ring-[#b49f7a]/10"
             />
-            <button id="checkoutButton" type="submit" class="mt-4 w-full inline-flex items-center justify-center gap-3 rounded-none bg-[#1f3828] px-12 py-5 text-white text-[13px] font-semibold uppercase tracking-[0.2em] hover:bg-[#15291d] transition-all shadow-xl hover:shadow-2xl">
-              Continue To Secure Checkout
+            <button
+              id="checkoutButton"
+              type="submit"
+              class="mt-4 w-full inline-flex items-center justify-center gap-3 rounded-none bg-[#1f3828] px-8 py-5 text-white text-[13px] font-semibold uppercase tracking-[0.2em] hover:bg-[#15291d] transition-all shadow-xl hover:shadow-2xl disabled:opacity-70 disabled:cursor-not-allowed"
+            >
+              Continue to Secure Checkout
               <i data-lucide="arrow-right" class="w-4 h-4"></i>
             </button>
-            <p id="checkoutMessage" class="mt-3 min-h-[1.25rem] text-center text-xs text-[#8b9c90]"></p>
+            <p id="checkoutMessage" class="mt-3 min-h-[1.25rem] text-xs text-[#8b9c90]">Secure checkout. This website does not store your card details.</p>
           </form>
           
           <div class="mt-8 flex flex-wrap items-center justify-center gap-x-6 gap-y-3 text-[11px] tracking-[0.1em] text-[#8b9c90] uppercase font-medium">
@@ -1314,7 +1319,7 @@
               <i data-lucide="lock" class="w-3.5 h-3.5 text-[#b49f7a]"></i> Secure Checkout
             </div>
             <div class="flex items-center gap-2">
-              <i data-lucide="credit-card" class="w-3.5 h-3.5 text-[#b49f7a]"></i> PayPal / Card Available
+              <i data-lucide="credit-card" class="w-3.5 h-3.5 text-[#b49f7a]"></i> PayPal Available
             </div>
           </div>
 
@@ -1379,7 +1384,7 @@
         </div>
         <div class="p-8 bg-white border border-[#e4ebe4] rounded-xl hover:border-[#b49f7a]/50 transition-colors">
           <h3 class="font-serif text-3xl text-[#122218] mb-4 font-medium">How will payment work?</h3>
-          <p class="text-[#5a6b60] leading-relaxed font-light">Payment is processed in USD through a secure third-party checkout provider. This website does not store your card details. After purchase, you’ll receive digital access to the PDF workbook.</p>
+          <p class="text-[#5a6b60] leading-relaxed font-light">Payment is processed in USD through a secure checkout. This website does not store your card details. After purchase, you receive digital access to the PDF workbook.</p>
         </div>
       </div>
     </section>
@@ -1452,7 +1457,7 @@
         <p>By purchasing this product, you receive access for personal use only. Redistribution, resale, copying for commercial use, or unauthorized sharing of the product is not allowed.</p>
         <p>This guide is intended for educational and self-help purposes only. It does not replace legal, medical, psychological, or licensed professional advice.</p>
         <p>Product details, pricing, content structure, and checkout methods may be updated at any time before purchase.</p>
-        <p>All purchases are handled through a secure third-party checkout provider. Payments may be processed through Lava.top and/or its payment partners.</p>
+        <p>All purchases are handled through the secure Lava.top checkout page linked on this site.</p>
         <p>For support, delivery questions, or order issues, contact <a href="mailto:supportmarriagee@gmail.com" class="text-[#1f3828] underline underline-offset-4">supportmarriagee@gmail.com</a>.</p>
       </div>
     </div>
@@ -1538,60 +1543,6 @@
         buyObserver.observe(buySection);
       }
 
-
-      const checkoutForm = document.getElementById('checkoutForm');
-      if (checkoutForm) {
-        checkoutForm.addEventListener('submit', async (event) => {
-          event.preventDefault();
-
-          const emailInput = document.getElementById('buyerEmail');
-          const checkoutButton = document.getElementById('checkoutButton');
-          const checkoutMessage = document.getElementById('checkoutMessage');
-          const email = emailInput ? emailInput.value.trim() : '';
-
-          if (!email) {
-            checkoutMessage.textContent = 'Please enter your email address.';
-            return;
-          }
-
-          const originalButtonText = checkoutButton.innerHTML;
-          checkoutButton.disabled = true;
-          checkoutButton.classList.add('opacity-70', 'cursor-not-allowed');
-          checkoutButton.innerHTML = 'Opening Secure Checkout...';
-          checkoutMessage.textContent = 'Please wait while we prepare your secure checkout.';
-
-          try {
-            const response = await fetch('/.netlify/functions/create-lava-checkout', {
-              method: 'POST',
-              headers: { 'Content-Type': 'application/json' },
-              body: JSON.stringify({ email })
-            });
-
-            const data = await response.json();
-            const checkoutUrl = data.checkoutUrl || data.payment_url || data.url || data.checkout_url;
-
-            if (!response.ok || !checkoutUrl) {
-              console.error('Checkout error:', data);
-              checkoutMessage.textContent = 'Checkout could not be opened. Please try again or contact support.';
-              checkoutButton.disabled = false;
-              checkoutButton.classList.remove('opacity-70', 'cursor-not-allowed');
-              checkoutButton.innerHTML = originalButtonText;
-              lucide.createIcons();
-              return;
-            }
-
-            window.location.href = checkoutUrl;
-          } catch (error) {
-            console.error('Checkout request failed:', error);
-            checkoutMessage.textContent = 'Something went wrong. Please try again or contact support.';
-            checkoutButton.disabled = false;
-            checkoutButton.classList.remove('opacity-70', 'cursor-not-allowed');
-            checkoutButton.innerHTML = originalButtonText;
-            lucide.createIcons();
-          }
-        });
-      }
-
       const openButtons = document.querySelectorAll('[data-modal-open]');
       const closeButtons = document.querySelectorAll('[data-modal-close]');
       const modalElements = document.querySelectorAll('[id$="Modal"]');
@@ -1636,5 +1587,62 @@
       });
     });
   </script>
+
+  <!-- Secure checkout through Netlify Function -->
+  <script>
+    document.addEventListener("DOMContentLoaded", function () {
+      const checkoutForm = document.getElementById("checkoutForm");
+      const buyerEmail = document.getElementById("buyerEmail");
+      const checkoutButton = document.getElementById("checkoutButton");
+      const checkoutMessage = document.getElementById("checkoutMessage");
+
+      if (!checkoutForm) return;
+
+      checkoutForm.addEventListener("submit", async function (event) {
+        event.preventDefault();
+
+        const email = (buyerEmail && buyerEmail.value ? buyerEmail.value : "").trim();
+
+        if (!email || !email.includes("@")) {
+          checkoutMessage.textContent = "Please enter a valid email address.";
+          return;
+        }
+
+        checkoutButton.disabled = true;
+        checkoutButton.textContent = "Opening secure checkout...";
+        checkoutMessage.textContent = "Please wait while your secure checkout is prepared.";
+
+        try {
+          const response = await fetch("/.netlify/functions/create-lava-checkout", {
+            method: "POST",
+            headers: {
+              "Content-Type": "application/json"
+            },
+            body: JSON.stringify({ email: email })
+          });
+
+          const data = await response.json().catch(() => ({}));
+
+          if (!response.ok || !data.checkoutUrl) {
+            console.error("Checkout error:", data);
+            checkoutMessage.textContent = "Checkout could not be opened. Please try again or contact support.";
+            checkoutButton.disabled = false;
+            checkoutButton.innerHTML = 'Continue to Secure Checkout <i data-lucide="arrow-right" class="w-4 h-4"></i>';
+            if (window.lucide) lucide.createIcons();
+            return;
+          }
+
+          window.location.href = data.checkoutUrl;
+        } catch (error) {
+          console.error("Checkout request failed:", error);
+          checkoutMessage.textContent = "Something went wrong. Please try again or contact support.";
+          checkoutButton.disabled = false;
+          checkoutButton.innerHTML = 'Continue to Secure Checkout <i data-lucide="arrow-right" class="w-4 h-4"></i>';
+          if (window.lucide) lucide.createIcons();
+        }
+      });
+    });
+  </script>
+
 </body>
 </html>
